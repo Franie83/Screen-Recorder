@@ -1,0 +1,320 @@
+{% extends "base.html" %}
+
+{% block title %}ScreenClean Pro - Recorder & Noise Remover{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Header Section -->
+    <div class="col-12 text-center mb-2">
+        <h1 class="display-5 fw-bold text-primary">ScreenClean Pro</h1>
+        <p class="lead text-muted">Record your screen, remove background noise, and download clean video.</p>
+    </div>
+
+    <!-- Screen Recorder Card -->
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white d-flex align-items-center">
+                <i class="bi bi-record-circle-fill text-danger me-2 fs-5"></i>
+                <h5 class="mb-0">Screen Recorder</h5>
+            </div>
+            <div class="card-body">
+                <!-- Preview Area -->
+                <div class="ratio ratio-16x9 bg-dark rounded mb-3 overflow-hidden" id="previewContainer">
+                    <video id="previewVideo" class="w-100 h-100" autoplay muted playsinline></video>
+                    <div id="previewPlaceholder" class="d-flex align-items-center justify-content-center text-white-50">
+                        <div class="text-center">
+                            <i class="bi bi-camera-video fs-1"></i>
+                            <p class="mt-2 mb-0">Preview will appear here</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Timer -->
+                <div class="text-center mb-3">
+                    <span id="recordingTimer" class="badge bg-dark fs-4 font-monospace">00:00:00</span>
+                    <span id="recordingStatus" class="badge bg-secondary ms-2">Ready</span>
+                </div>
+
+                <!-- Controls -->
+                <div class="d-flex flex-wrap gap-2 justify-content-center">
+                    <button id="btnStart" class="btn btn-danger" onclick="startRecording()">
+                        <i class="bi bi-record-circle me-1"></i> Start
+                    </button>
+                    <button id="btnPause" class="btn btn-warning" onclick="pauseRecording()" disabled>
+                        <i class="bi bi-pause-circle me-1"></i> Pause
+                    </button>
+                    <button id="btnResume" class="btn btn-info" onclick="resumeRecording()" disabled>
+                        <i class="bi bi-play-circle me-1"></i> Resume
+                    </button>
+                    <button id="btnStop" class="btn btn-dark" onclick="stopRecording()" disabled>
+                        <i class="bi bi-stop-circle me-1"></i> Stop
+                    </button>
+                    <button id="btnDownloadLocal" class="btn btn-success" onclick="downloadLocalRecording()" disabled>
+                        <i class="bi bi-download me-1"></i> Download
+                    </button>
+                </div>
+
+                <!-- Recording Info -->
+                <div class="alert alert-info mt-3 mb-0 small">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Click <strong>Start</strong> to capture your screen and microphone. The recording is saved locally in your browser.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload & Process Card -->
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white d-flex align-items-center">
+                <i class="bi bi-cloud-upload-fill text-primary me-2 fs-5"></i>
+                <h5 class="mb-0">Upload & Clean</h5>
+            </div>
+            <div class="card-body">
+                <!-- Upload Section -->
+                <div id="uploadSection">
+                    <div class="mb-3">
+                        <label for="fileInput" class="form-label fw-semibold">Select Video File</label>
+                        <input type="file" class="form-control" id="fileInput" 
+                               accept="video/mp4,video/webm,video/quicktime,video/avi,video/x-matroska,.mp4,.webm,.mov,.avi,.mkv">
+                        <div class="form-text">Supported: MP4, WEBM, MOV, AVI, MKV (max 500 MB)</div>
+                    </div>
+
+                    <button id="btnUpload" class="btn btn-primary w-100" onclick="uploadFile()">
+                        <i class="bi bi-cloud-upload me-1"></i> Upload Video
+                    </button>
+
+                    <!-- Upload Progress -->
+                    <div id="uploadProgress" class="mt-3 d-none">
+                        <div class="progress" style="height: 24px;">
+                            <div id="uploadProgressBar" class="progress-bar progress-bar-striped progress-bar-animated" 
+                                 role="progressbar" style="width: 0%">0%</div>
+                        </div>
+                        <p id="uploadStatus" class="text-muted small mt-1 mb-0">Uploading...</p>
+                    </div>
+                </div>
+
+                <!-- Audio Enhancement Controls -->
+                <div id="audioControls" class="mt-3 d-none">
+                    <hr>
+                    <div class="card border-primary">
+                        <div class="card-header bg-primary bg-opacity-10">
+                            <h6 class="mb-0">
+                                <i class="bi bi-sliders2 me-1"></i> Audio Enhancement Settings
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <!-- Volume Boost Control -->
+                                <div class="col-md-4 mb-3">
+                                    <label for="volumeBoost" class="form-label">
+                                        <i class="bi bi-volume-up"></i> Volume Boost
+                                        <span id="volumeDisplay" class="badge bg-primary ms-1">1.8x</span>
+                                    </label>
+                                    <input type="range" class="form-range" id="volumeBoost" 
+                                           min="0.5" max="3.0" step="0.1" value="1.8">
+                                    <small class="text-muted d-block">0.5x (Quiet) to 3.0x (Loud)</small>
+                                </div>
+                                
+                                <!-- Noise Reduction Control -->
+                                <div class="col-md-4 mb-3">
+                                    <label for="noiseReduction" class="form-label">
+                                        <i class="bi bi-mic-mute"></i> Noise Reduction
+                                        <span id="noiseDisplay" class="badge bg-success ms-1">95%</span>
+                                    </label>
+                                    <input type="range" class="form-range" id="noiseReduction" 
+                                           min="0" max="1.0" step="0.05" value="0.95">
+                                    <small class="text-muted d-block">0% (None) to 100% (Maximum)</small>
+                                </div>
+                                
+                                <!-- Normalization Toggle -->
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">
+                                        <i class="bi bi-music-note-beamed"></i> Normalization
+                                    </label>
+                                    <div class="form-check form-switch mt-1">
+                                        <input class="form-check-input" type="checkbox" id="normalizeAudio" checked>
+                                        <label class="form-check-label" for="normalizeAudio">
+                                            Auto-balance volume
+                                        </label>
+                                    </div>
+                                    <small class="text-muted d-block">Optimal audio levels</small>
+                                </div>
+                            </div>
+                            
+                            <!-- Reset Button -->
+                            <div class="row mt-2">
+                                <div class="col-12">
+                                    <button class="btn btn-outline-secondary btn-sm" onclick="resetAudioSettings()">
+                                        <i class="bi bi-arrow-counterclockwise"></i> Reset to Defaults
+                                    </button>
+                                    <span class="text-muted ms-2 small">
+                                        <i class="bi bi-info-circle"></i>
+                                        Adjust before processing for best results
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <!-- Quick Presets -->
+                            <div class="row mt-3">
+                                <div class="col-12">
+                                    <span class="text-muted small me-2">Quick Presets:</span>
+                                    <button class="btn btn-outline-primary btn-sm" onclick="applyPreset('gentle')">
+                                        Gentle
+                                    </button>
+                                    <button class="btn btn-outline-primary btn-sm" onclick="applyPreset('balanced')">
+                                        Balanced
+                                    </button>
+                                    <button class="btn btn-outline-primary btn-sm" onclick="applyPreset('aggressive')">
+                                        Aggressive
+                                    </button>
+                                    <button class="btn btn-outline-primary btn-sm" onclick="applyPreset('voice')">
+                                        Voice Only
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Processing Section -->
+                <div id="processingSection" class="d-none mt-3">
+                    <hr>
+                    <div class="text-center">
+                        <p class="fw-semibold mb-2">File uploaded successfully!</p>
+                        <p class="text-muted small mb-3" id="uploadedFilename"></p>
+
+                        <button id="btnRemoveNoise" class="btn btn-primary btn-lg" onclick="removeNoise()">
+                            <i class="bi bi-magic me-2"></i>Remove Noise
+                        </button>
+                    </div>
+
+                    <!-- Processing Progress -->
+                    <div id="processProgress" class="mt-3 d-none">
+                        <div class="d-flex align-items-center justify-content-center">
+                            <div class="spinner-border text-primary me-2" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <span id="processStatus" class="text-primary fw-semibold">Processing...</span>
+                        </div>
+                        <div class="progress mt-2" style="height: 8px;">
+                            <div id="processProgressBar" class="progress-bar progress-bar-striped progress-bar-animated bg-primary" 
+                                 role="progressbar" style="width: 100%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Result Section -->
+                <div id="resultSection" class="d-none mt-3">
+                    <hr>
+                    <div class="text-center">
+                        <div class="alert alert-success">
+                            <i class="bi bi-check-circle-fill me-2"></i>
+                            Noise removal complete!
+                        </div>
+
+                        <video id="resultVideo" class="w-100 rounded mb-3" controls style="max-height: 200px;"></video>
+
+                        <a id="downloadLink" href="#" class="btn btn-success btn-lg" download>
+                            <i class="bi bi-download me-2"></i>Download Clean Video
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Alert Container -->
+                <div id="alertContainer" class="mt-3"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- How It Works Section -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-gear-wide-connected me-2 text-primary"></i>How It Works</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-3 mb-3 mb-md-0">
+                        <div class="p-3">
+                            <i class="bi bi-record-circle fs-1 text-danger"></i>
+                            <h6 class="mt-2 fw-bold">1. Record</h6>
+                            <p class="small text-muted mb-0">Capture your screen and microphone using the browser recorder.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3 mb-md-0">
+                        <div class="p-3">
+                            <i class="bi bi-cloud-upload fs-1 text-primary"></i>
+                            <h6 class="mt-2 fw-bold">2. Upload</h6>
+                            <p class="small text-muted mb-0">Upload your recorded video to the Flask server.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3 mb-md-0">
+                        <div class="p-3">
+                            <i class="bi bi-magic fs-1 text-warning"></i>
+                            <h6 class="mt-2 fw-bold">3. Clean</h6>
+                            <p class="small text-muted mb-0">AI-powered noise reduction removes background hiss and hum.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="p-3">
+                            <i class="bi bi-download fs-1 text-success"></i>
+                            <h6 class="mt-2 fw-bold">4. Download</h6>
+                            <p class="small text-muted mb-0">Get your clean video with enhanced audio quality.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Quick preset function for audio settings
+function applyPreset(preset) {
+    const volumeSlider = document.getElementById('volumeBoost');
+    const noiseSlider = document.getElementById('noiseReduction');
+    const normalizeCheckbox = document.getElementById('normalizeAudio');
+    
+    const presets = {
+        'gentle': { volume: 1.2, noise: 0.5, normalize: true },
+        'balanced': { volume: 1.5, noise: 0.8, normalize: true },
+        'aggressive': { volume: 2.0, noise: 0.95, normalize: true },
+        'voice': { volume: 2.5, noise: 0.98, normalize: true }
+    };
+    
+    const settings = presets[preset];
+    if (settings) {
+        if (volumeSlider) volumeSlider.value = settings.volume;
+        if (noiseSlider) noiseSlider.value = settings.noise;
+        if (normalizeCheckbox) normalizeCheckbox.checked = settings.normalize;
+        
+        // Update displays
+        if (typeof updateSliderDisplays === 'function') {
+            updateSliderDisplays();
+        }
+        if (typeof updateAudioSettings === 'function') {
+            updateAudioSettings();
+        }
+        
+        // Show feedback
+        const presetNames = {
+            'gentle': 'Gentle (Light noise removal)',
+            'balanced': 'Balanced (Recommended for most videos)',
+            'aggressive': 'Aggressive (Maximum noise removal)',
+            'voice': 'Voice Only (Best for speech)'
+        };
+        
+        if (typeof showAlert === 'function') {
+            showAlert(`Applied "${presetNames[preset]}" preset`, 'info');
+        }
+    }
+}
+</script>
+<script src="{{ url_for('static', filename='js/recorder.js') }}"></script>
+<script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+{% endblock %}

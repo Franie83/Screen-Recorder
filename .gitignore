@@ -1,0 +1,15 @@
+# Python 
+__pycache__/ 
+*.pyc 
+*.pyo 
+*.pyd 
+instance/ 
+uploads/ 
+temp/ 
+processed/ 
+static/recordings/ 
+.env 
+venv/ 
+env/ 
+*.zip 
+.DS_Store 

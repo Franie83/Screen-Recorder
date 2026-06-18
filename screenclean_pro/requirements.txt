@@ -1,0 +1,12 @@
+Flask==3.0.3
+Werkzeug==3.0.3
+moviepy==1.0.3
+ffmpeg-python==0.2.0
+numpy==1.26.4
+scipy==1.13.1
+librosa==0.10.2
+soundfile==0.12.1
+noisereduce==3.0.2
+pydub==0.25.1
+gunicorn==22.0.0
+python-dotenv==1.0.1
